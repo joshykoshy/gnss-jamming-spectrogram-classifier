@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/model.joblib
+*.egg-info/
+node_modules/
+.env
+.env.*
+*.log
+dist/
+build/
+.ipynb_checkpoints/
+.DS_Store
