@@ -1,8 +1,8 @@
 # GNSS jamming classifier from raw IQ
 
-Detects and classifies GNSS-band jammers (chirp, pulse, CW, wideband noise) from synthetic L1 C/A baseband IQ, using spectrogram/PSD features, a random forest, and a CFAR-style energy + kurtosis detector. Pure NumPy/SciPy/scikit-learn.
+A cheap jammer can drown out GPS over a wide area. I built this tool to answer two questions from raw radio samples: is someone jamming, and what kind of jammer is it?
 
-**Complexity:** complex — a signal generator, hand-designed spectral features, a Monte-Carlo-calibrated CFAR detector and an ML classifier, evaluated against J/S with tests and a CLI.
+It tells apart four jammer types (chirp, pulse, continuous wave and wideband noise) and a clean signal. I generate the GPS L1 C/A baseband samples myself, extract spectrogram and power-spectrum features, and classify them with a random forest. A separate detector based on energy and kurtosis raises the alarm at a fixed false-alarm rate. It uses only NumPy, SciPy and scikit-learn.
 
 ![Confusion matrix and accuracy vs J/S](out/confusion_accuracy.png)
 ![Pd vs J/S at 1% Pfa](out/pd_vs_js.png)
@@ -33,7 +33,7 @@ python -m venv .venv
 - The 100% figures reflect clean synthetic jammers and a 4 ms record. Real captures (impairments, ADC clipping, multiple jammers) will be harder.
 - Jammer parameters (sweep period, duty cycle) come from the same ranges in training and test.
 
-## Next steps
+## What I want to try next
 Test on real captures, add multi-jammer and spoofer-plus-jammer classes, estimate J/S and output a graded trust score.
 
 License: MIT
