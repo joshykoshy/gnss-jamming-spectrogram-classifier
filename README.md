@@ -13,6 +13,17 @@ It tells apart four jammer types (chirp, pulse, continuous wave and wideband noi
 | Detector false-alarm rate (target 1%) | 0.9% on fresh noise-only data |
 | Detector Pd, all four jammers | ~0.93-0.96 at -25 dB J/S, 1.0 from -20 dB |
 
+### Jammer settings it never trained on
+Share of 400 samples (J/S 10 to 40 dB) given the right name:
+
+| Settings | Chirp | Pulse | Main mistake |
+|---|---|---|---|
+| Same ranges as training | 100% | 100% | none |
+| Faster sweep; shorter, sparser pulses | **58%** | 98% | chirp called wideband |
+| Slower sweep; longer, denser pulses | 92% | **68%** | pulse called wideband |
+
+So the 100% above holds for jammers like the ones in training, not for jammers in general. The ranges are in `SETTINGS` in `jam.py`.
+
 ## How it works
 - `jam.py`: IQ generator (4 Msps, 16384 samples) for clean/chirp/pulse/CW/wideband at a chosen J/S; 7 features (power, spectral flatness, amplitude kurtosis, occupied bandwidth, peak/median, instantaneous-frequency slope and spread); `Detector` with energy and kurtosis thresholds set by Monte Carlo on noise-only data.
 - `run_eval.py`: trains the forest, prints results, writes `out/*.png` and `samples/*.npy`.
@@ -31,7 +42,7 @@ python -m venv .venv
 ## Limits
 - Synthetic data only. J/S is referenced to a nominal signal 10 dB below the unit noise floor (real C/A is about 20 dB below), so J/S is a relative scale, not a calibrated one.
 - The 100% figures reflect clean synthetic jammers and a 4 ms record. Real captures (impairments, ADC clipping, multiple jammers) will be harder.
-- Jammer parameters (sweep period, duty cycle) come from the same ranges in training and test.
+- The headline accuracy uses the same jammer settings in training and test. Accuracy drops on unseen settings (table above). CW and wideband have no such setting, so they are not in that test.
 
 ## What I want to try next
 Test on real captures, add multi-jammer and spoofer-plus-jammer classes, estimate J/S and output a graded trust score.

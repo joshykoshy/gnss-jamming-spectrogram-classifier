@@ -6,6 +6,19 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay
 from jam import *
 
+def held_out(rf, seed=1, n=100, js_levels=(10, 20, 30, 40)):
+    """Recall on jammer settings the classifier never trained on, beside new samples of the seen ones."""
+    out = {}
+    for s in SETTINGS:
+        rng = np.random.default_rng(seed + 100)       # own generator, so the results above do not move
+        for c in ("chirp", "pulse"):                  # the other classes have no sweep, period or duty cycle
+            y = [c] * n * len(js_levels)
+            p = rf.predict(batch(y, np.repeat(js_levels, n), rng, s))
+            out[s, c] = np.mean(p == c)
+            wrong = {str(k): int(v) for k, v in zip(*np.unique(p[p != c], return_counts=True))}
+            print(f"held-out {s:6s} {c:5s} recall {out[s, c]:.3f}  mistaken for {wrong or 'nothing'}")
+    return out
+
 def main(seed=1, ntrain=400, ntest=40, npd=100):
     rng = np.random.default_rng(seed)
     JS = list(range(0, 41, 5))
@@ -46,7 +59,7 @@ def main(seed=1, ntrain=400, ntest=40, npd=100):
 
     for c in CLASSES:   # saved samples at J/S = 20 dB
         np.save(f"samples/{c}.npy", make_iq(c, 20, rng).astype(np.complex64))
-    return overall, pfa, pd_by
+    return overall, pfa, pd_by, held_out(rf, seed)
 
 if __name__ == "__main__":
     main()
